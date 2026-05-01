@@ -1,7 +1,8 @@
 "use client";
 
-import { TrashIcon } from "lucide-react";
+import { CopyIcon, TrashIcon } from "lucide-react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { TEnvironment } from "@formbricks/types/environment";
 import { TResponse } from "@formbricks/types/responses";
@@ -14,7 +15,7 @@ import { Button } from "@/modules/ui/components/button";
 import { IdBadge } from "@/modules/ui/components/id-badge";
 import { SurveyStatusIndicator } from "@/modules/ui/components/survey-status-indicator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/modules/ui/components/tooltip";
-import { isSubmissionTimeMoreThan5Minutes } from "../util";
+import { formatResponseSummary, isSubmissionTimeMoreThan5Minutes } from "../util";
 
 interface SingleResponseCardHeaderProps {
   pageType: "people" | "response";
@@ -48,6 +49,16 @@ export const SingleResponseCardHeader = ({
     : isSubmissionTimeMoreThan5Minutes(response.updatedAt);
 
   const deleteSubmissionToolTip = <>{t("environments.surveys.responses.this_response_is_in_progress")}</>;
+
+  const handleCopySummary = async () => {
+    try {
+      const text = formatResponseSummary(response, survey);
+      await navigator.clipboard.writeText(text);
+      toast.success("Response summary copied");
+    } catch {
+      toast.error("Could not copy response summary");
+    }
+  };
 
   return (
     <div className="space-y-2 border-b border-slate-200 px-6 pb-4 pt-4">
@@ -101,6 +112,9 @@ export const SingleResponseCardHeader = ({
           <time className="text-slate-500" dateTime={timeSince(response.createdAt.toISOString(), locale)}>
             {timeSince(response.createdAt.toISOString(), locale)}
           </time>
+          <Button variant="ghost" size="icon" onClick={handleCopySummary} aria-label="Copy response summary">
+            <CopyIcon className="h-4 w-4" />
+          </Button>
           {user &&
             !isReadOnly &&
             (canResponseBeDeleted ? (
