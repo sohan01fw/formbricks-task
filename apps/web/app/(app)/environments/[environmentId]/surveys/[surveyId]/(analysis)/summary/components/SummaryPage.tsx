@@ -21,6 +21,7 @@ import { getFormattedFilters } from "@/app/lib/surveys/surveys";
 import { getFormattedErrorMessage } from "@/lib/utils/helper";
 import { replaceHeadlineRecall } from "@/lib/utils/recall";
 import { QuotasSummary } from "@/modules/ee/quotas/components/quotas-summary";
+import { useSurvey } from "../../../context/survey-context";
 import { SummaryList } from "./SummaryList";
 import { SummaryMetadata } from "./SummaryMetadata";
 
@@ -63,6 +64,7 @@ export const SummaryPage = ({
 }: SummaryPageProps) => {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
+  const { responses } = useSurvey();
 
   const [surveySummary, setSurveySummary] = useState<TSurveySummary>(
     initialSurveySummary || defaultSurveySummary
@@ -221,7 +223,7 @@ export const SummaryPage = ({
       {tab === "dropOffs" && <SummaryDropOffs dropOff={surveySummary.dropOff} survey={surveyMemoized} />}
       {isQuotasAllowed && tab === "quotas" && <QuotasSummary quotas={surveySummary.quotas} />}
       <div className="flex gap-1.5">
-        <CustomFilter survey={surveyMemoized} />
+        <CustomFilter responses={responses} survey={surveyMemoized} />
       </div>
       <ScrollToTop containerId="mainContent" />
       <SummaryList

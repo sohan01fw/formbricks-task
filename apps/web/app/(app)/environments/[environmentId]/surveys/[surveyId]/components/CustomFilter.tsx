@@ -17,19 +17,24 @@ import {
   subYears,
 } from "date-fns";
 import { TFunction } from "i18next";
-import { Loader2 } from "lucide-react";
+import { CopyIcon, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { TResponse } from "@formbricks/types/responses";
 import { TSurvey } from "@formbricks/types/surveys/types";
 import {
   DateRange,
   useResponseFilter,
 } from "@/app/(app)/environments/[environmentId]/surveys/[surveyId]/(analysis)/components/response-filter-context";
 import { getResponsesDownloadUrlAction } from "@/app/(app)/environments/[environmentId]/surveys/[surveyId]/actions";
-import { downloadResponsesFile } from "@/app/(app)/environments/[environmentId]/surveys/[surveyId]/utils";
+import {
+  downloadResponsesFile,
+  formatResponseSummaries,
+} from "@/app/(app)/environments/[environmentId]/surveys/[surveyId]/utils";
 import { getFormattedFilters, getTodayDate } from "@/app/lib/surveys/surveys";
 import { useClickOutside } from "@/lib/utils/hooks/useClickOutside";
+import { Button } from "@/modules/ui/components/button";
 import { Calendar } from "@/modules/ui/components/calendar";
 import {
   DropdownMenu,
@@ -65,6 +70,7 @@ const getFilterDropDownLabels = (t: TFunction) => ({
 
 interface CustomFilterProps {
   survey: TSurvey;
+  responses: TResponse[];
 }
 
 const getDateRangeLabel = (from: Date, to: Date, t: TFunction) => {
@@ -125,7 +131,7 @@ const getDateRangeLabel = (from: Date, to: Date, t: TFunction) => {
   return matchedRange ? matchedRange.label : getFilterDropDownLabels(t).CUSTOM_RANGE;
 };
 
-export const CustomFilter = ({ survey }: CustomFilterProps) => {
+export const CustomFilter = ({ survey, responses }: CustomFilterProps) => {
   const { t } = useTranslation();
   const { selectedFilter, dateRange, setDateRange, resetState } = useResponseFilter();
   const [filterRange, setFilterRange] = useState(
@@ -269,6 +275,16 @@ export const CustomFilter = ({ survey }: CustomFilterProps) => {
   };
 
   useClickOutside(datePickerRef, () => handleDatePickerClose());
+
+  const handleCopySummary = async () => {
+    try {
+      const text = formatResponseSummaries(responses, survey);
+      await navigator.clipboard.writeText(text);
+      toast.success("Response summary copied");
+    } catch {
+      toast.error("Could not copy response summary");
+    }
+  };
   return (
     <div className="relative flex justify-between">
       <div className="flex justify-stretch gap-x-1.5">
@@ -430,6 +446,19 @@ export const CustomFilter = ({ survey }: CustomFilterProps) => {
               }}>
               <p className="text-slate-700">{t("environments.surveys.summary.filtered_responses_excel")}</p>
             </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="dropdown-cpy-btn">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Copy response summary">
+              <CopyIcon className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={handleCopySummary}>copy txt file</DropdownMenuItem>
+            <DropdownMenuItem>copy csv file</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

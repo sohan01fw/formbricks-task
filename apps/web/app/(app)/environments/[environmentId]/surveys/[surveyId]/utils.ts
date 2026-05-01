@@ -58,3 +58,90 @@ export const downloadResponsesFile = (
 
   URL.revokeObjectURL(url);
 };
+
+//Formating the response array for clipboard cpy
+type Response = {
+  id: string;
+  createdAt: Date;
+  surveyId: string;
+  contactAttributes: Record<string, string> | null;
+  data: Record<string, any>;
+};
+
+type Survey = {
+  name: string;
+  blocks: {
+    elements: {
+      id: string;
+      headline?: { default?: string };
+    }[];
+  }[];
+};
+
+const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "");
+
+const buildQuestionMap = (survey: Survey) => {
+  const map = new Map<string, string>();
+
+  survey.blocks.forEach((block) => {
+    block.elements.forEach((el) => {
+      map.set(el.id, stripHtml(el.headline?.default || ""));
+    });
+  });
+
+  return map;
+};
+
+const formatAnswer = (answer: any) => {
+  if (answer === null || answer === undefined || answer === "") return "No answer";
+
+  if (Array.isArray(answer)) {
+    return answer.length ? answer.join(", ") : "No answer";
+  }
+
+  if (typeof answer === "object") {
+    return JSON.stringify(answer);
+  }
+
+  return String(answer);
+};
+
+export const formatResponseSummaries = (responses: Response[], survey: Survey) => {
+  const questionMap = buildQuestionMap(survey);
+
+  return responses
+    .map((response) => {
+      const lines: string[] = [];
+
+      lines.push(`Survey: ${survey.name}`);
+      lines.push(`Submitted: ${new Date(response.createdAt).toLocaleString()}`);
+      lines.push(`Response ID: ${response.id}`);
+      lines.push("");
+
+      const contact = response.contactAttributes as {
+        name?: string;
+        email?: string;
+      } | null;
+
+      if (contact?.name || contact?.email) {
+        lines.push("Respondent:");
+        if (contact.name) lines.push(`Name: ${contact.name}`);
+        if (contact.email) lines.push(`Email: ${contact.email}`);
+      } else {
+        lines.push("Respondent: Anonymous");
+      }
+
+      lines.push("");
+      lines.push("Responses:");
+      lines.push("");
+
+      Object.entries(response.data || {}).forEach(([questionId, answer]) => {
+        lines.push(`Q: ${questionMap.get(questionId) || questionId}`);
+        lines.push(`A: ${formatAnswer(answer)}`);
+        lines.push("");
+      });
+
+      return lines.join("\n");
+    })
+    .join("\n\n---\n\n");
+};

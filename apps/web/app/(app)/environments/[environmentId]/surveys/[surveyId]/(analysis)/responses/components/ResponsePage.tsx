@@ -172,7 +172,7 @@ export const ResponsePage = ({
   return (
     <>
       <div className="flex h-9 gap-1.5">
-        <CustomFilter survey={surveyMemoized} />
+        <CustomFilter responses={responses} survey={surveyMemoized} />
       </div>
       <ResponseDataView
         survey={survey}

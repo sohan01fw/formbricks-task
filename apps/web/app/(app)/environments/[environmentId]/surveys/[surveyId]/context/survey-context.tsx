@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
+import { TResponseWithQuotas } from "@formbricks/types/responses";
 import { TSurvey } from "@formbricks/types/surveys/types";
 
 export interface SurveyContextType {
   survey: TSurvey;
+  responses: TResponseWithQuotas[];
 }
 
 const SurveyContext = createContext<SurveyContextType | null>(null);
@@ -21,15 +23,17 @@ export const useSurvey = () => {
 // Client wrapper component to be used in server components
 interface SurveyContextWrapperProps {
   survey: TSurvey;
+  responses: TResponseWithQuotas[];
   children: React.ReactNode;
 }
 
-export const SurveyContextWrapper = ({ survey, children }: SurveyContextWrapperProps) => {
+export const SurveyContextWrapper = ({ survey, responses, children }: SurveyContextWrapperProps) => {
   const surveyContextValue = useMemo(
     () => ({
       survey,
+      responses,
     }),
-    [survey]
+    [survey, responses]
   );
 
   return <SurveyContext.Provider value={surveyContextValue}>{children}</SurveyContext.Provider>;
