@@ -341,7 +341,7 @@ export const getResponses = reactCache(
 
 export const getResponseDownloadFile = async (
   surveyId: string,
-  format: "csv" | "xlsx",
+  format: "csv" | "xlsx" | "txt",
   filterCriteria?: TResponseFilterCriteria
 ): Promise<{ fileContents: string; fileName: string }> => {
   validateInputs([surveyId, ZId], [format, ZString], [filterCriteria, ZResponseFilterCriteria.optional()]);

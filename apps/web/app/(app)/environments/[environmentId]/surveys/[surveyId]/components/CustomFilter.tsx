@@ -240,7 +240,7 @@ export const CustomFilter = ({ survey }: CustomFilterProps) => {
     setSelectingDate(DateSelected.FROM);
   };
 
-  const handleDownloadResponses = async (filter: FilterDownload, fileType: "csv" | "xlsx") => {
+  const handleDownloadResponses = async (filter: FilterDownload, fileType: "csv" | "xlsx" | "txt") => {
     try {
       const responseFilters = filter === FilterDownload.ALL ? {} : filters;
       setIsDownloading(true);
@@ -401,6 +401,13 @@ export const CustomFilter = ({ survey }: CustomFilterProps) => {
                 await handleDownloadResponses(FilterDownload.ALL, "csv");
               }}>
               <p className="text-slate-700">{t("environments.surveys.summary.all_responses_csv")}</p>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              data-testid="fb__custom-filter-download-all-txt"
+              onClick={async () => {
+                await handleDownloadResponses(FilterDownload.ALL, "txt");
+              }}>
+              <p className="text-slate-700">{t("environments.surveys.summary.all_responses_txt")}</p>
             </DropdownMenuItem>
             <DropdownMenuItem
               data-testid="fb__custom-filter-download-all-xlsx"

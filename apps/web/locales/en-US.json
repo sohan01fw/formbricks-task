@@ -2047,6 +2047,7 @@
         "aggregated": "Aggregated",
         "all_responses_csv": "All responses (CSV)",
         "all_responses_excel": "All responses (Excel)",
+        "all_responses_txt": "All responses (TXT)",
         "all_time": "All time",
         "almost_there": "Almost there! Install widget to start receiving responses.",
         "average": "Average",

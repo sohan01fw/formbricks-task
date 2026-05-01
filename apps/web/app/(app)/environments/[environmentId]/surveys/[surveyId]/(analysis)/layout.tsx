@@ -5,6 +5,7 @@ import { getResponseCountBySurveyId } from "@/lib/response/service";
 import { getSurvey } from "@/lib/survey/service";
 import { getTranslate } from "@/lingodotdev/server";
 import { authOptions } from "@/modules/auth/lib/authOptions";
+import { ToasterClient } from "@/modules/ui/components/toaster-client";
 
 type Props = {
   params: Promise<{ surveyId: string; environmentId: string }>;
@@ -28,7 +29,12 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => {
 };
 
 const SurveyLayout = async ({ children }: { children: React.ReactNode }) => {
-  return <ResponseFilterProvider>{children}</ResponseFilterProvider>;
+  return (
+    <ResponseFilterProvider>
+      {children}
+      <ToasterClient />
+    </ResponseFilterProvider>
+  );
 };
 
 export default SurveyLayout;

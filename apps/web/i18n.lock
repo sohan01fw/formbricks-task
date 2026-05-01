@@ -1945,6 +1945,7 @@ checksums:
     environments/surveys/summary/aggregated: 9d4e77225d5952abed414fffd828c078
     environments/surveys/summary/all_responses_csv: 16c0c211853f0839a79f1127ec679ca2
     environments/surveys/summary/all_responses_excel: 8bf18916ab127f16bfcf9f38956710b0
+    environments/surveys/summary/all_responses_txt: 5e60802773228498f395c3459c536449
     environments/surveys/summary/all_time: 62258944e7c2e83f3ebf69074b2c2156
     environments/surveys/summary/almost_there: 513ad692222be1e51750b62c11de7836
     environments/surveys/summary/average: 8ebb872222898ed8785e5a9d77c5a2c3
