@@ -12,10 +12,15 @@ import { timeSince } from "@/lib/time";
 import { getContactIdentifier } from "@/lib/utils/contact";
 import { PersonAvatar } from "@/modules/ui/components/avatars";
 import { Button } from "@/modules/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/modules/ui/components/dropdown-menu";
 import { IdBadge } from "@/modules/ui/components/id-badge";
 import { SurveyStatusIndicator } from "@/modules/ui/components/survey-status-indicator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/modules/ui/components/tooltip";
-import { formatResponseSummary, isSubmissionTimeMoreThan5Minutes } from "../util";
+import { formatResponseSummary, getSuggestedNextAction, isSubmissionTimeMoreThan5Minutes } from "../util";
 
 interface SingleResponseCardHeaderProps {
   pageType: "people" | "response";
@@ -59,6 +64,9 @@ export const SingleResponseCardHeader = ({
       toast.error("Could not copy response summary");
     }
   };
+  // console.log("response", response);
+  // console.log("survey", survey);
+  const action = getSuggestedNextAction({ response, survey });
 
   return (
     <div className="space-y-2 border-b border-slate-200 px-6 pb-4 pt-4">
@@ -93,7 +101,41 @@ export const SingleResponseCardHeader = ({
               {response.contact?.userId && <IdBadge id={response.contact.userId} />}
             </>
           )}
+          <div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">Suggested Next Action</Button>
+              </DropdownMenuTrigger>
 
+              <DropdownMenuContent className="w-80 space-y-3 p-3">
+                <div>
+                  <p className="text-muted-foreground text-xs">Suggested next action</p>
+                  <p className="font-semibold">{action.title}</p>
+                </div>
+
+                <div>
+                  <p className="text-muted-foreground text-xs">Reason</p>
+                  <p>{action.reason}</p>
+                </div>
+
+                <div>
+                  <p className="text-muted-foreground text-xs">Confidence</p>
+                  <p className="capitalize">{action.confidence}</p>
+                </div>
+
+                {action.signals.length > 0 && (
+                  <div>
+                    <p className="text-muted-foreground text-xs">Signals</p>
+                    {action.signals.map((s, i) => (
+                      <p key={i}>
+                        {s.source.toUpperCase()}: <span className="capitalize">{s.bucket}</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           {pageType === "people" && (
             <div className="flex items-center justify-center space-x-2 rounded-full bg-slate-100 p-1 px-2 text-sm text-slate-600">
               {(survey.type === "link" || environment.appSetupCompleted) && (
